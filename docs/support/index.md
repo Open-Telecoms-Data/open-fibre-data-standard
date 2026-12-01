@@ -15,12 +15,14 @@ If you are planning to publish or use OFDS data, then the OFDS Support Team is o
 - Providing guidance on mapping your data structures to OFDS
 - Giving you feedback on draft data files, and checking the structure of your data
 
-Support is delivered in collaboration with [Open Data Services Co-operative](https://opendataservices.coop).
+Support is delivered in collaboration with [Open Data Services Co-operative](https://opendataservices.coop). Through funding from the [Internet Society](https://www.internetsociety.org/), this support is provided free of charge.
 
-Through funding from the World Bank, this support is provided free of charge.
+Please e-mail [outreach@ofds.info](mailto:outreach@ofds.info) with your questions, and a member of the OFDS Support Team will be in touch with you soon.
 
-Please e-mail [openfibre@opendataservices.coop](mailto:openfibre@opendataservices.coop) with your questions, and a member of the OFDS Support Team will be in touch with you soon.
+## OFDS Mailing List
 
-## OFDS Community
+[Join the mailing list](https://elists.isoc.org/mailman/listinfo/ofds-discuss) to connect with other community members and for updates on the development and promotion of the standard, training, documentation, adoption, and tools.
 
-You can contribute directly to public discussions about implementing the standard and give feedback on its development via the [discussion tracker](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/discussions). You can also [raise an issue](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/issues) to make a technical contribution.
+## OFDS GitHub Repository
+
+You can contribute directly to public discussions about developing the standard via [GitHub discussions](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/discussions). You can also [raise an issue](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/issues) to make a technical contribution.
