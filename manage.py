@@ -85,21 +85,6 @@ def json_dump(filename, data):
         f.write('\n')
 
 
-def delete_directory_contents(directory_path):
-  """
-  Deletes the contents of a directory on disk.
-  """
-  for filename in os.listdir(directory_path):
-    file_path = os.path.join(directory_path, filename)
-    try:
-        if os.path.isfile(file_path) or os.path.islink(file_path):
-            os.unlink(file_path)
-        elif os.path.isdir(file_path):
-            shutil.rmtree(file_path)
-    except Exception as e:
-        print('Failed to delete %s. Reason: %s' % (file_path, e))
-
-
 def json_load(filename, library=json):
     """
     Loads JSON data from the given filename.
@@ -617,8 +602,9 @@ def pre_commit():
     with open("docs/reference/data_formats/geopackage/geopackage.mmd", 'w') as f:
         f.write(final_output)
 
-    # Update examples/csv
-    delete_directory_contents('examples/csv')
+    # Update examples/csv (remove stale CSVs, preserving other files such as README.md)
+    for path in (examplesdir / 'csv').rglob('*.csv'):
+        path.unlink()
     flatten(
       input_name='examples/json/network-package.json',
       schema='schema/data_formats/json/network-schema.json',
