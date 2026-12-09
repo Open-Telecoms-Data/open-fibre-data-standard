@@ -15,7 +15,8 @@
             "cable"
           ],
           "directed": "yes",
-          "fibreCount": "52"
+          "fibreCount": "52",
+          "network": "1"
         }
       ],
       "phases": [

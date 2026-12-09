@@ -22,7 +22,7 @@ There are many [use cases](../primer/openfibredata.md#why-publish-fibre-data-as-
 
 #### Decide what data to publish
 
-Bearing in mind your priority use cases, you ought to review the OFDS [data model](../reference/data_model.md) and decide which entities and attributes you want to publish.
+Bearing in mind your priority use cases, you ought to review the OFDS [data model](../reference/data_model/index.md) and decide which entities and attributes you want to publish.
 
 OFDS is primarily designed for the public disclosure of open data. However, you can also use it to exchange data with specific partners and to store data within your own organisation. As such, this step can involve deciding which entities and attributes to make public, which to share with partners and which to keep private.
 
@@ -46,7 +46,7 @@ For more information, see [how to format data for publication](#how-to-format-da
 
 #### Map your data to OFDS
 
-Once you have identified your data sources and chosen your data formats, you ought to map your data to the schema for your chosen data formats, that is, identify which data elements within your data sources match which OFDS [attributes](../reference/data_model.md) and [codes](../reference/codelists.md). If there are data elements that you want to publish but for which you cannot identify a suitable mapping, you can [add additional attributes](#how-to-add-additional-attributes) to your OFDS data.
+Once you have identified your data sources and chosen your data formats, you ought to map your data to the schema for your chosen data formats, that is, identify which data elements within your data sources match which OFDS [attributes](../reference/data_model/index.md) and [codes](../reference/codelists.md). If there are data elements that you want to publish but for which you cannot identify a suitable mapping, you can [add additional attributes](#how-to-add-additional-attributes) to your OFDS data.
 
 Your mapping acts as a blueprint for preparing your data. It will help you to identify the steps involved in converting your data to OFDS format.
 
@@ -106,7 +106,7 @@ If you add an additional attribute, you ought to describe its structure, format 
 
 OFDS supports several [data formats](../reference/data_formats/index.md):
 
-- The [JSON format](../reference/data_formats/json/index.md) reflects the structure of the [data model](../reference/data_model.md), is useful to developers who want to use the data to build web apps, and offers a ‘base’ format that other publication formats can be converted to and from.
+- The [JSON format](../reference/data_formats/json/index.md) reflects the structure of the [data model](../reference/data_model/index.md), is useful to developers who want to use the data to build web apps, and offers a ‘base’ format that other publication formats can be converted to and from.
 - The [GeoPackage format](../reference/data_formats/geopackage/index.md) is useful to GIS analysts who want to import the data directly into GIS tools without any pre-processing.
 - The [CSV format](../reference/data_formats/csv.md) is useful to data analysts who want to import data directly into databases and other tabular analysis tools, and to users who want to explore the data in spreadsheet tools.
 
@@ -311,8 +311,8 @@ If access controls are necessary, do not use access tokens that need to be refre
 
 If the API implements rate limits (throttling):
 
-- Document the rate limits in the API documentation ([example](https://developer.twitter.com/en/docs/twitter-api/rate-limits)).
-- When a user exceeds a rate limit, return a [HTTP 429 'Too Many Requests' response status code,](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) and set the [Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After) HTTP header to indicate how long to wait before making a new request.
+- Document the rate limits in the API documentation ([example](https://docs.x.com/x-api/fundamentals/rate-limits)).
+- When a user exceeds a rate limit, return a [HTTP 429 'Too Many Requests' response status code,](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429) and set the [Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After) HTTP header to indicate how long to wait before making a new request.
 
 ##### Completeness
 
@@ -335,7 +335,7 @@ To publish OFDS data, you need to specify coordinates in the `urn:ogc:def:crs:OG
 
 If your data pipeline includes a Geographic Information System such as ArcGIS or QGIS, these tools can transform coordinates from one CRS to another. If you are writing your own software, or if you prefer to use the command line, several libraries and tools are available, for example:
 
-- [PROJ](https://proj.org/) and its associated Python interface ([PYPROJ](https://pyproj4.github.io/pyproj/stable/)) and JavaScript implementation ([PROJ4JS](http://proj4js.org/) are generic coordinate transformation tools that transform geospatial coordinates from one coordinate reference system (CRS) to another. They include command-line applications and an application programming interface.
+- [PROJ](https://proj.org/) and its associated Python interface ([PYPROJ](https://pyproj4.github.io/pyproj/stable/)) and JavaScript implementation ([PROJ4JS](https://proj4js.org/)) are generic coordinate transformation tools that transform geospatial coordinates from one coordinate reference system (CRS) to another. They include command-line applications and an application programming interface.
 - [GDAL](https://gdal.org/) is a translator library for raster and vector geospatial data formats. It also comes with a variety of useful command line utilities for data translation and processing.
 - [Apache SIS](https://sis.apache.org/) is a free software, Java language library for developing geospatial applications. SIS provides data structures for geographic features and associated metadata along with methods to manipulate those data structures.
 
@@ -353,8 +353,8 @@ If you are writing your own software or if you prefer to use the command line, s
 - Linux or C - [libuuid](https://linux.die.net/man/3/libuuid)
 - Python - [uuid.py](https://docs.python.org/3/library/uuid.html)
 - Java - [java.util.UUID](https://docs.oracle.com/javase/7/docs/api/java/util/UUID.html)
-- C# - [System.Guid](https://docs.microsoft.com/en-us/dotnet/api/system.guid)
-- JavaScript - [Crypto.randomUUID](https://www.moreonfew.com/how-to-generate-uuid-in-javascript/)
+- C# - [System.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid)
+- JavaScript - [Crypto.randomUUID](https://moreonfew.com/how-to-generate-uuid-in-javascript/)
 - R - [uuid](https://cran.r-project.org/web/packages/uuid/index.html)
 
 If you prefer to use a graphical user interface, several web-based tools are available, for example [Online UUID Generator](https://www.uuidgenerator.net/).

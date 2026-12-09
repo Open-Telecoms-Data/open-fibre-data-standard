@@ -12,6 +12,8 @@ from jscc.testing.util import warn_and_assert
 from jsonschema import FormatChecker
 from jsonschema.validators import Draft4Validator as validator
 
+from . import EXCLUDED
+
 cwd = os.getcwd()
 
 
@@ -24,7 +26,7 @@ pytestmark = pytest.mark.filterwarnings('always')
 
 
 def test_csv_valid():
-    warn_and_assert(get_invalid_csv_files(), '{0} is not valid CSV: {1}',
+    warn_and_assert(get_invalid_csv_files(excluded=EXCLUDED), '{0} is not valid CSV: {1}',
                     'CSV files are invalid. See warnings below.')
 
 
@@ -35,7 +37,7 @@ def test_valid():
     """
     errors = 0
 
-    for path, name, text, fieldnames, rows in walk_csv_data():
+    for path, name, text, fieldnames, rows in walk_csv_data(excluded=EXCLUDED):
         codelist = is_codelist(fieldnames)
         width = len(fieldnames)
         columns = []
@@ -98,13 +100,13 @@ def test_codelist():
     exceptions = {
     }
 
-    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'schema', 'codelist-schema.json')
+    path = os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', 'schema', 'codelists', 'codelist-schema.json')
     with open(path) as f:
         codelist_schema = json.load(f)
 
     any_errors = False
 
-    for path, name, text, fieldnames, rows in walk_csv_data():
+    for path, name, text, fieldnames, rows in walk_csv_data(excluded=EXCLUDED):
         codes_seen = set()
         if is_codelist(fieldnames) and name != 'organisationIdentifierScheme.csv':
             data = []

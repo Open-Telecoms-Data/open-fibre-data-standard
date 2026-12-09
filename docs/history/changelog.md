@@ -20,6 +20,44 @@ Iterative improvements are made outside of the release cycle. They do not involv
 - [#248](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/282) - Add comments declaring document mode to each markdown file in docs
 - [#362](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/362) - Update python and certifi versions due to eMudhra CA certificate incident
 
+## 0.5.0 - YYYY-MM-DD
+
+### Data model and schemas
+
+- [#348](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/348):
+  - Clarify `Network.wayleaves` description to refer to this network's infrastructure.
+  - Fix `propertyNames` keyword, so that properties named `network` in `Node` and `Span` are disallowed as intended in [#328](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/328).
+  - `Node`: Fix broken link to the nodeType codelist in `.type` description.
+  - `Span`:
+    - Rename `.transmissionMediumOwner` title from "Owner" to "Transmission medium owner".
+    - Add link to the cableType codelist in `.cableType` description.
+
+### Normative documentation
+
+- [#348](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/348):
+  - Data model reference:
+    - List each relationship under the entity that holds the reference, and add the relationship between `Wayleave` and its grantor.
+    - Distinguish spatial and non-spatial entities in the diagram.
+  - CSV publication format reference:
+    - Add relationships in which a column holds the identifier of a row in another table.
+    - Rewrite the introduction to explain tables, columns, relationships and location data.
+  - Codelists reference: Add missing referencing properties: `Network.publisher.identifier.scheme`, `Node.internationalConnections.country` and `Wayleave.cost.perMetre.currency`.
+  - JSON publication format reference: Show the sub-properties of `Node` properties in the schema reference table, as for other entities.
+
+### Non-normative documentation
+
+- [#348](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/348) - Fix `Wayleave.grantor.id` in the network package example.
+
+### Build
+
+- [#348](https://github.com/Open-Telecoms-Data/open-fibre-data-standard/pull/348):
+  - Move codelists and schemas into `schema/`, mirroring the reference documentation.
+  - Add schema keywords for extracting the data model, and an extended metaschema.
+  - Generate data model reference and GeoPackage example.
+  - Resolve `{{version}}` placeholders in the JSON schema browser, reference pages and GeoPackage template.
+  - Make GeoPackage template builds reproducible.
+  - Support PDF output.
+
 ## 0.4.0 - 2026-03-30
 
 ### Data model and schemas

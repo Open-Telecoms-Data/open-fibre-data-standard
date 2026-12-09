@@ -2,7 +2,61 @@
 
 # CSV
 
-This pages describes the CSV publication format, including the structure of the tables, the relationship between the tables and the representation of location data. Example CSV files and blank templates are provided for each table.
+This page describes the CSV publication format. It explains the structure and naming conventions of the [tables](#tables) and [columns](#columns), and the representation of [relationships](#relationships) and [location data](#location-data). The [table reference](#table-reference) provides a complete list of the tables, columns and relationships. Example CSV files and blank templates are provided for each table.
+
+## Tables
+
+The `networks` table has one row for each network. Each entity that a network can have many of, such as nodes or spans, has its own table, known as a child table: for example, `nodes`. Where an entity can have many of something else, such as a node's network providers, that also has its own child table: for example, `nodes_networkProviders`.
+
+## Columns
+
+Columns start with a prefix showing which entity they describe, such as `nodes/0/` for a node or `phases/0/funders/0/` for a phase's funder. Columns without a prefix describe the network itself.
+
+In every table, the `id` column holds the identifier of the network that the row belongs to, not the identifier of the entity the row describes. An entity's identifier is its prefix followed by `id`, for example `nodes/0/id`.
+
+Where a column can hold more than one value, such as an organisation's roles, the values are separated with semicolons, for example `transmissionMediumOwner;supportingInfrastructureOwner`.
+
+::::{dropdown} Why do column names look like `nodes/0/id`?
+
+The CSV format is derived from the [JSON format](json/index.md). Each CSV column name describes where its values belong in the JSON format. For example, `nodes/0/id` means the `id` of a node in the `nodes` array. The `0` signifies that a column holds an attribute of an item in an array, with each row representing a different item.
+
+Naming columns this way means that tools such as [CoVE](https://ofds.cove.opendataservices.coop/) can convert CSV data to JSON and other formats, and validate it against the schema for the JSON format.
+
+You don't need to understand the JSON format to use the CSV format. However, don't change the column names, or your data won't be converted correctly.
+
+::::
+
+## Relationships
+
+Rows in a child table are related to rows in its parent table by the parent's identifier columns. For example, each row in the `nodes` table includes the network's identifier in `id`, and each row in the `nodes_networkProviders` table includes the network's identifier in `id` and the node's identifier in `nodes/0/id`.
+
+::::{dropdown} Example: a network with two nodes
+
+This example shows a network with two nodes. The network's identifier appears in the `id` column of both tables. Each node's own identifier is in the `nodes/0/id` column.
+
+:::{card} `networks` table
+
+```{csv-table-no-translate}
+:header-rows: 1
+:widths: auto
+:file: ../../../examples/csv/networks.csv
+```
+
+:::
+
+:::{card} `nodes` table
+
+```{csv-table-no-translate}
+:header-rows: 1
+:widths: auto
+:file: ../../../examples/csv/nodes.csv
+```
+
+:::
+
+::::
+
+Rows can also refer to rows in other tables by holding their identifier. For example, a node's `nodes/0/phase/id` column holds the identifier of a row in the `phases` table, from its `phases/0/id` column.
 
 ## Location data
 
@@ -29,52 +83,28 @@ Node locations and span routes are represented using [well-known text (WKT)](htt
 
 ::::
 
-## Tables and relationships
+## Table reference
 
-The CSV format consists of the following tables, reflecting the structure of the [data model](../data_model.md):
+The CSV format has the following tables, reflecting the structure of the [data model](../data_model/index.md):
 
 ```{contents}
 ---
 local: true
 ```
 
-The networks table is the main table. One-to-many (1:N) and many-to-many (M:N) relationships are represented as separate tables.
+Each table's section lists the tables it is related to, followed by its columns. References between tables are listed under the table that holds the referencing column. Relationships are described from the table being documented to the related table. For example, 'many-to-one' means that many rows in the table being documented can relate to one row in the related table.
 
-Rows in 'child' tables are related to rows in parent tables using the parent row's `id`.
-
-The following example shows a network with two nodes. Note how the network's `.id` appears in both tables.
-
-:::{card} networks table
-
-```{csv-table-no-translate}
-:header-rows: 1
-:widths: auto
-:file: ../../../examples/csv/networks.csv
-```
-
-:::
-
-:::{card} nodes table
-
-```{csv-table-no-translate}
-:header-rows: 1
-:widths: auto
-:file: ../../../examples/csv/nodes.csv
-```
-
-:::
-
-### networks
+### `networks`
 
 This table is related to the following tables:
 
-- [nodes](#nodes): one-to-many by `id`
-- [spans](#spans): one-to-many by `id`
-- [phases](#phases): one-to-many by `id`
-- [organisations](#organisations): one-to-many by `id`
-- [wayleaves](#wayleaves): one-to-many by `id`
-- [contracts](#contracts): one-to-many by `id`
-- [links](#links): one-to-many by `id`
+- [`nodes`](#nodes): one-to-many by `id`
+- [`spans`](#spans): one-to-many by `id`
+- [`phases`](#phases): one-to-many by `id`
+- [`organisations`](#organisations): one-to-many by `id`
+- [`wayleaves`](#wayleaves): one-to-many by `id`
+- [`contracts`](#contracts): one-to-many by `id`
+- [`links`](#links): one-to-many by `id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/networks.csv) or a [blank template](../../../examples/csv/template/networks.csv) for this table.
 
@@ -83,13 +113,16 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### nodes
+#### `nodes`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
-- [nodes_internationalConnections](#nodes_internationalconnections): one-to-many by `nodes/0/id`
-- [nodes_networkProviders](#nodes_networkproviders): one-to-many by `nodes/0/id`
+- [`networks`](#networks): many-to-one by `id`
+- [`nodes_internationalConnections`](#nodes_internationalconnections): one-to-many by `nodes/0/id`
+- [`nodes_networkProviders`](#nodes_networkproviders): one-to-many by `nodes/0/id`
+- [`phases`](#phases): many-to-one by `nodes/0/phase/id`
+- [`organisations`](#organisations): many-to-one by `nodes/0/supportingInfrastructure/owner/id`
+- [`organisations`](#organisations): many-to-one by `nodes/0/transmissionMediumOwner/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/nodes.csv) or a [blank template](../../../examples/csv/template/nodes.csv) for this table.
 
@@ -99,11 +132,11 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-##### nodes_internationalConnections
+##### `nodes_internationalConnections`
 
 This table is related to the following tables:
 
-- [nodes](#nodes): many-to-one by `nodes/0/id`
+- [`nodes`](#nodes): many-to-one by `nodes/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/nodes_internationalConnections.csv) or a [blank template](../../../examples/csv/template/nodes_internationalConnections.csv) for this table.
 
@@ -112,11 +145,12 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-##### nodes_networkProviders
+##### `nodes_networkProviders`
 
 This table is related to the following tables:
 
-- [nodes](#nodes): many-to-one by `nodes/0/id`
+- [`nodes`](#nodes): many-to-one by `nodes/0/id`
+- [`organisations`](#organisations): many-to-one by `nodes/0/networkProviders/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/nodes_networkProviders.csv) or a [blank template](../../../examples/csv/template/nodes_networkProviders.csv) for this table.
 
@@ -125,12 +159,19 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### spans
+#### `spans`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
-- [spans_networkProviders](#spans_networkproviders): one-to-many by `spans/0/id`
+- [`networks`](#networks): many-to-one by `id`
+- [`spans_networkProviders`](#spans_networkproviders): one-to-many by `spans/0/id`
+- [`phases`](#phases): many-to-one by `spans/0/phase/id`
+- [`nodes`](#nodes): many-to-one by `spans/0/start`
+- [`nodes`](#nodes): many-to-one by `spans/0/end`
+- [`organisations`](#organisations): many-to-one by `spans/0/transmissionMediumOwner/id`
+- [`organisations`](#organisations): many-to-one by `spans/0/supplier/id`
+- [`organisations`](#organisations): many-to-one by `spans/0/supportingInfrastructure/owner/id`
+- [`wayleaves`](#wayleaves): many-to-many by `spans/0/wayleaves`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/spans.csv) or a [blank template](../../../examples/csv/template/spans.csv) for this table.
 
@@ -140,11 +181,12 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-##### spans_networkProviders
+##### `spans_networkProviders`
 
 This table is related to the following tables:
 
-- [spans](#spans): many-to-one by `spans/0/id`
+- [`spans`](#spans): many-to-one by `spans/0/id`
+- [`organisations`](#organisations): many-to-one by `spans/0/networkProviders/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/spans_networkProviders.csv) or a [blank template](../../../examples/csv/template/spans_networkProviders.csv) for this table.
 
@@ -153,12 +195,12 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### phases
+#### `phases`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
-- [phases_funders](#phases_funders): one-to-many by `phases/0/id`
+- [`networks`](#networks): many-to-one by `id`
+- [`phases_funders`](#phases_funders): one-to-many by `phases/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/phases.csv) or a [blank template](../../../examples/csv/template/phases.csv) for this table.
 
@@ -167,11 +209,12 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-##### phases_funders
+##### `phases_funders`
 
 This table is related to the following tables:
 
-- [phases](#phases): many-to-one by `phases/0/id`
+- [`phases`](#phases): many-to-one by `phases/0/id`
+- [`organisations`](#organisations): many-to-one by `phases/0/funders/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/phases_funders.csv) or a [blank template](../../../examples/csv/template/phases_funders.csv) for this table.
 
@@ -180,11 +223,11 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### organisations
+#### `organisations`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
+- [`networks`](#networks): many-to-one by `id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/organisations.csv) or a [blank template](../../../examples/csv/template/organisations.csv) for this table.
 
@@ -193,11 +236,12 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### wayleaves
+#### `wayleaves`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
+- [`networks`](#networks): many-to-one by `id`
+- [`organisations`](#organisations): many-to-one by `wayleaves/0/grantor/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/wayleaves.csv) or a [blank template](../../../examples/csv/template/wayleaves.csv) for this table.
 
@@ -206,13 +250,13 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### contracts
+#### `contracts`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
-- [contracts_documents](#contracts_documents): one-to-many by `contracts/0/id`
-- [contracts_relatedPhases](#contracts_relatedphases): one-to-many by `contracts/0/id`
+- [`networks`](#networks): many-to-one by `id`
+- [`contracts_documents`](#contracts_documents): one-to-many by `contracts/0/id`
+- [`contracts_relatedPhases`](#contracts_relatedphases): one-to-many by `contracts/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/contracts.csv) or a [blank template](../../../examples/csv/template/contracts.csv) for this table.
 
@@ -221,11 +265,11 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-##### contracts_documents
+##### `contracts_documents`
 
 This table is related to the following tables:
 
-- [contracts](#contracts): many-to-one by `contracts/0/id`
+- [`contracts`](#contracts): many-to-one by `contracts/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/contracts_documents.csv) or a [blank template](../../../examples/csv/template/contracts_documents.csv) for this table.
 
@@ -234,11 +278,12 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-##### contracts_relatedPhases
+##### `contracts_relatedPhases`
 
 This table is related to the following tables:
 
-- [contracts](#contracts): many-to-one by `contracts/0/id`
+- [`contracts`](#contracts): many-to-one by `contracts/0/id`
+- [`phases`](#phases): many-to-one by `contracts/0/relatedPhases/0/id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/contracts_relatedPhases.csv) or a [blank template](../../../examples/csv/template/contracts_relatedPhases.csv) for this table.
 
@@ -247,11 +292,11 @@ The columns in this table are listed below. You can also download an [example CS
 :nocrossref:
 ```
 
-#### links
+#### `links`
 
 This table is related to the following tables:
 
-- [networks](#networks): many-to-one by `id`
+- [`networks`](#networks): many-to-one by `id`
 
 The columns in this table are listed below. You can also download an [example CSV file](../../../examples/csv/links.csv) or a [blank template](../../../examples/csv/template/links.csv) for this table.
 
