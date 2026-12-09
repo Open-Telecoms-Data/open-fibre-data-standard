@@ -17,6 +17,7 @@ GENERATED_DIR = Path(tempfile.mkdtemp()) / 'data_model'
 with SCHEMA_PATH.open() as f:
     _schema = json.load(f)
 
+manage.SCHEMA = _schema
 _original_schemadir = manage.schemadir
 manage.schemadir = GENERATED_DIR.parent
 manage.update_data_model_docs(_schema)

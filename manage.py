@@ -116,21 +116,27 @@ def get_dereferenced_schema(schema, output=None):
     return output
 
 
-def update_csv_docs(jsonref_schema):
+def update_csv_docs(jsonref_schema, schema):
   """Update docs/reference/data_formats/csv.md"""
 
   # Load csv reference
   csv_reference = read_lines(referencedir / 'data_formats' / 'csv.md')
 
-  # Preserve introductory content up to the ## networks heading
-  csv_reference = csv_reference[:csv_reference.index("### networks\n") - 1]
+  # Preserve introductory content up to the ### `networks` heading
+  csv_reference = csv_reference[:csv_reference.index("### `networks`\n") - 1]
 
   # Generate CSV reference
   dereferenced_schema = get_dereferenced_schema(jsonref_schema)
   markdown = generate_csv_reference_markdown('networks', dereferenced_schema)
- 
+
+  # Add foreign-key references between tables, listed only under the table that holds the referencing column
+  for table, pointer, target_table, cardinality in get_csv_references(schema):
+    markdown[table]['relations'].append(f"- [`{target_table}`](#{target_table.lower()}): {cardinality} by `{pointer}`\n")
+
   for key, value in markdown.items():
-    csv_reference.append(f"\n{'#'*(value['depth']+1)} {key}\n\n")
+    csv_reference.append(f"\n{'#'*(value['depth']+1)} `{key}`\n\n")
+    csv_reference.append("This table is related to the following tables:\n\n")
+    csv_reference.extend(value['relations'])
     csv_reference.extend(value['content'])
 
   write_lines(referencedir / 'data_formats' / 'csv.md', csv_reference)
@@ -148,7 +154,7 @@ def generate_csv_reference_markdown(table, schema, parents=None, depth=2):
   markdown = {}
   if parents:
     table = '_'.join(parents[1:] + [table])
-  markdown[table] = {'depth': depth, 'content': []}
+  markdown[table] = {'depth': depth, 'relations': [], 'content': []}
   
   include_pointers = []
 
@@ -160,16 +166,14 @@ def generate_csv_reference_markdown(table, schema, parents=None, depth=2):
   elif schema['type'] == 'array':
     properties = schema['items']['properties']
   
-  markdown[table]['content'] = ["This table is related to the following tables:\n\n"]
-
   # Generate JSON pointer to parent and link to parent table
   parent_ref= ''
   if parents:
     if len(parents) > 1:
       parent_ref = f"{'/0/'.join([parent for parent in parents[1:]])}"
  
-    markdown[table]['content'].append(
-      f"- [{parents[-1]}](#{parents[-1].lower()}): many-to-one by `{parent_ref + '/0/' if len(parent_ref) > 0 else ''}id`\n"
+    markdown[table]['relations'].append(
+      f"- [`{parents[-1]}`](#{parents[-1].lower()}): many-to-one by `{parent_ref + '/0/' if len(parent_ref) > 0 else ''}id`\n"
     )
 
   # Add references to parent object ids to list of pointers for jsonschema directive
@@ -181,8 +185,8 @@ def generate_csv_reference_markdown(table, schema, parents=None, depth=2):
   # Generate list of links to child tables and populate list of pointers for jsonschema directive
   for key,value in properties.items():
     if value['type'] == 'array' and value['items']['type'] == 'object':     
-      markdown[table]['content'].append(
-        f"- [{key if table == 'networks' else f'{table}_{key}'}](#{key if table == 'networks' else f'{table}_{key}'.lower()}): one-to-many by `{'id' if table == 'networks' else '/0/'.join(parents[1:] + [table, 'id'])}`\n"
+      markdown[table]['relations'].append(
+        f"- [`{key if table == 'networks' else f'{table}_{key}'}`](#{key if table == 'networks' else f'{table}_{key}'.lower()}): one-to-many by `{'id' if table == 'networks' else '/0/'.join(parents[1:] + [table, 'id'])}`\n"
       )
       markdown.update(generate_csv_reference_markdown(key, value, parents + [table], depth + 1))
     else:
@@ -213,6 +217,48 @@ def generate_csv_reference_markdown(table, schema, parents=None, depth=2):
   ])
 
   return markdown
+
+
+def get_csv_references(schema):
+  """
+  Return a list of (table, pointer, target_table, cardinality) tuples describing the foreign-key references between
+  tables in the CSV publication format, using the relationships that extract_model finds for each entity.
+
+  extract_model resolves $defs through the module-level SCHEMA, which pre_commit sets.
+
+  :param schema: The JSON schema (not dereferenced)
+  """
+
+  references = []
+
+  for root, prop in schema['properties'].items():
+    pointer = prop.get('items', {}).get('$ref') if prop.get('type') == 'array' else None
+    if not pointer:
+      continue
+
+    for relationship in extract_model(resolve_ref(pointer))['relationships']:
+      x_references = relationship['references']
+      if not x_references:
+        continue
+      path = relationship['path']
+
+      # Each array of objects in the path is a separate table, e.g. ['networkProviders', '0'] -> nodes_networkProviders
+      table = '_'.join([root] + [segment for i, segment in enumerate(path[:-1]) if path[i + 1] == '0'])
+
+      column = '/'.join([root, '0'] + path)
+      if 'from' in x_references:
+        column += f"/{x_references['from']}"
+
+      # A property that is an array of identifiers is a single column that references many rows. Any other reference,
+      # including one inside an array of objects (a child table), references one row.
+      if relationship['array']:
+        cardinality = 'many-to-many'
+      else:
+        cardinality = 'many-to-one'
+
+      references.append((table, column, x_references['collection'].split('/')[-1], cardinality))
+
+  return references
 
 
 def get_definition_references(schema, defn, parents=None, network_schema=None):
@@ -265,7 +311,8 @@ def get_definition_references(schema, defn, parents=None, network_schema=None):
 #   x-references              - property or $defs entry is a foreign-key reference to an entity
 #   x-relationship-label       - human-friendly label for relationships, used in Mermaid diagram
 
-# Populated once by update_data_model_docs; treated as read-only by the functions below.
+# The (non-dereferenced) network schema, used by resolve_ref to resolve $defs pointers. Set once by pre_commit, before
+# anything that calls extract_model; treated as read-only by the functions below.
 SCHEMA: dict = {}
 
 
@@ -286,13 +333,21 @@ def resolve_definition(prop):
     return resolve_ref(pointer) if pointer else None
 
 
-def get_relationship(entity, prop_schema, cardinality):
-    """Return a dict describing a relationship to entity, sourced from prop_schema."""
+def get_relationship(entity, prop_schema, cardinality, path, references, array=False):
+    """Return a dict describing a relationship to entity, sourced from prop_schema.
+
+    path is the list of path segments to the referencing property, and references is its
+    x-references dict, or None if the relationship is containment rather than a foreign key.
+    array is True if the property is itself an array whose items each relate to entity
+    (e.g. Span.wayleaves, an array of wayleave identifiers)."""
     return {
         "entity": f"[{entity['title']}](#{entity['title'].lower()})",
         "cardinality": cardinality,
         "description": f"{prop_schema['title']}: {prop_schema['description']}",
-        "label": prop_schema.get("x-relationship-label", "")
+        "label": prop_schema.get("x-relationship-label", ""),
+        "path": path,
+        "references": references,
+        "array": array,
     }
 
 
@@ -358,7 +413,7 @@ def extract_model(schema, path=None, cardinality="1:1", result=None, parent_prop
     elif "x-references" in schema:
         definition = resolve_ref(schema["x-references"]["definition"])
         if is_entity(definition):
-            result["relationships"].append(get_relationship(definition, parent_prop_schema, cardinality))
+            result["relationships"].append(get_relationship(definition, parent_prop_schema, cardinality, path, schema["x-references"]))
 
     else:
         for child_prop_name, child_prop_schema in schema.get("properties", {}).items():
@@ -369,7 +424,7 @@ def extract_model(schema, path=None, cardinality="1:1", result=None, parent_prop
             if definition is not None:
                 if is_entity(definition):
                     # $ref to an entity → relationship
-                    result["relationships"].append(get_relationship(definition, child_prop_schema, cardinality))
+                    result["relationships"].append(get_relationship(definition, child_prop_schema, cardinality, path + [child_prop_name], child_prop_schema.get("x-references")))
                 else:
                     # $ref to a non-entity def (e.g. Address) → flatten, accumulating title and description
                     child_title = child_prop_schema.get("title")
@@ -386,7 +441,7 @@ def extract_model(schema, path=None, cardinality="1:1", result=None, parent_prop
                 items_definition = resolve_definition(items)
                 if items_definition is not None:
                     if is_entity(items_definition):
-                        result["relationships"].append(get_relationship(items_definition, child_prop_schema, "1:N"))
+                        result["relationships"].append(get_relationship(items_definition, child_prop_schema, "1:N", path + [child_prop_name], items.get("x-references"), array=True))
                     else:
                         child_title = child_prop_schema.get("title")
                         child_desc = child_prop_schema.get("description")
@@ -412,13 +467,12 @@ def extract_model(schema, path=None, cardinality="1:1", result=None, parent_prop
 
 def update_data_model_docs(schema):
     """Generate schema/data_model/ files: entities.csv, data_model.mmd, and per-entity
-    attributes.csv, relationships.csv and directive.txt."""
-    global SCHEMA
-    SCHEMA = schema
+    attributes.csv, relationships.csv and directive.txt.
 
+    extract_model resolves $defs through the module-level SCHEMA, which pre_commit sets."""
     entities = {}
-    entities["Network"] = extract_model(SCHEMA)
-    for defn_name, defn in SCHEMA.get("$defs", {}).items():
+    entities["Network"] = extract_model(schema)
+    for defn_name, defn in schema.get("$defs", {}).items():
         if is_entity(defn):
             entities[defn["title"]] = extract_model(defn)
 
@@ -504,6 +558,7 @@ def pre_commit():
       - examples/csv/template
       - examples/csv
       - docs/reference/data_formats/csv.md
+      - docs/reference/data_formats/geopackage/geopackage.mmd
       - examples/geojson/nodes.geojson
       - examples/geojson/spans.geojson
       - schema/data_formats/geopackage/
@@ -514,6 +569,8 @@ def pre_commit():
 
     # Load schema
     schema = json_load('data_formats/json/network-schema.json')
+    global SCHEMA
+    SCHEMA = schema
     jsonref_schema = json_load('data_formats/json/network-schema.json', jsonref)
      
     # Generate network-schema.csv
@@ -630,7 +687,7 @@ def pre_commit():
     )
 
     # Update docs/reference/data_formats/csv.md
-    update_csv_docs(jsonref_schema)
+    update_csv_docs(jsonref_schema, schema)
 
     # Update examples/geojson/nodes.geojson and examples/geojson/spans.geojson
     subprocess.run(['libcoveofds', 'jsontogeojson', 'examples/json/network-package.json', 'examples/geojson/nodes.geojson', 'examples/geojson/spans.geojson'])
