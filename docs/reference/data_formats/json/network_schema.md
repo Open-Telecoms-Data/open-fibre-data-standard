@@ -49,8 +49,8 @@ A network has the following properties:
 :::{tab-item} Schema
 
 ```{jsonschema} ../../../../_readthedocs/html/network-schema.json
-:collapse: nodes,spans,phases,organisations,contracts,links,wayleaves
-:include: id,identifier,name,nodes,spans,phases,organisations,contracts,website,publisher/name,publisher/identifier/id,publisher/identifier/scheme,publisher/identifier/legalName,publicationDate,collectionDate,crs/name,crs/uri,accuracy,accuracyDetails,language,links,wayleaves
+:collapse: nodes,spans,phases,organisations,publisher/identifier,contracts,links,wayleaves
+:include: id,identifier,name,nodes,spans,phases,organisations,contracts,website,publisher/name,publisher/identifier,publicationDate,collectionDate,crs/name,crs/uri,accuracy,accuracyDetails,language,links,wayleaves
 :addtargets:
 :prefix: json
 ```
@@ -205,7 +205,7 @@ Each `Organisation` has the following properties:
 
 ```{jsonschema} ../../../../_readthedocs/html/network-schema.json
 :pointer: /$defs/Organisation
-:collapse: id,name,country,roles,roleDetails,website,logo
+:collapse: id,name,country,roles,roleDetails,website,logo,identifier
 :addtargets:
 :prefix: json
 ```
@@ -677,6 +677,52 @@ Each `Link` has the following properties:
 .. jsoninclude:: ../../../../examples/json/network-package.json
  :jsonpointer: /networks/0/links
  :title: links
+```
+
+:::
+
+::::
+
+#### Identifier
+
+`Identifier` is defined as:
+
+```{jsoninclude-quote} ../../../../_readthedocs/html/network-schema.json
+:jsonpointer: /$defs/Identifier/description
+```
+
+This sub-schema is referenced by the following properties:
+
+- [`publisher/identifier`](json,network-schema.json,,publisher/identifier)
+- [`Organisation/identifier`](json,network-schema.json,/$defs/Organisation,identifier)
+
+Each `Identifier` has the following properties:
+
+::::{tab-set}
+
+:::{tab-item} Schema
+
+```{jsonschema} ../../../../_readthedocs/html/network-schema.json
+:pointer: /$defs/Identifier
+:collapse: id,scheme,legalName,uri
+:addtargets:
+:prefix: json
+```
+
+:::
+
+:::{tab-item} Examples
+
+```{eval-rst}
+.. jsoninclude:: ../../../../examples/json/network-package.json
+ :jsonpointer: /networks/0/publisher/identifier
+ :title: publisher/identifier
+```
+
+```{eval-rst}
+.. jsoninclude:: ../../../../examples/json/network-package.json
+ :jsonpointer: /networks/0/organisations/0/identifier
+ :title: organisations/0/identifier
 ```
 
 :::
