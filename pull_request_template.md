@@ -31,7 +31,9 @@ If the changes add or rename a GeoPackage table:
 - [ ] Update `ignoreTables` in `docs/reference/data_formats/geopackage/geopackage.yaml`.
 - [ ] Update the `class` lines in the GeoPackage diagram footer in `manage.py`.
 
-If there are changes to `network-schema.json`, `network-package-schema.json`, `docs/reference/data_formats/json/` or `docs/guidance/publication.md#how-to-publish-large-networks`, update the relevant manually authored examples in `examples/json`.
+If there are changes to `network-schema.json`, `network-package-schema.json`, `docs/reference/data_formats/json/` or `docs/guidance/publication.md#how-to-publish-large-networks`:
+
+- [ ] Update the relevant manually authored examples in `examples/json`.
 
 If you used a validation keyword, type or format that is not [already used in the schema](https://ofds-standard-development-handbook.readthedocs.io/en/latest/standard/schema.html#json-schema-usage):
 
