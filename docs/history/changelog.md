@@ -54,7 +54,7 @@ Iterative improvements are made outside of the release cycle. They do not involv
   - Move codelists and schemas into `schema/`, mirroring the reference documentation.
   - Add schema keywords for extracting the data model, and an extended metaschema.
   - Generate data model reference and GeoPackage example.
-  - Resolve `{{version}}` placeholders in the JSON schema browser and GeoPackage template.
+  - Resolve `{{version}}` placeholders in the JSON schema browser, reference pages and GeoPackage template.
   - Make GeoPackage template builds reproducible.
   - Support PDF output.
 
