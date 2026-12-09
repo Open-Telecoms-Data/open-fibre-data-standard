@@ -311,8 +311,8 @@ If access controls are necessary, do not use access tokens that need to be refre
 
 If the API implements rate limits (throttling):
 
-- Document the rate limits in the API documentation ([example](https://developer.twitter.com/en/docs/twitter-api/rate-limits)).
-- When a user exceeds a rate limit, return a [HTTP 429 'Too Many Requests' response status code,](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429) and set the [Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After) HTTP header to indicate how long to wait before making a new request.
+- Document the rate limits in the API documentation ([example](https://docs.x.com/x-api/fundamentals/rate-limits)).
+- When a user exceeds a rate limit, return a [HTTP 429 'Too Many Requests' response status code,](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429) and set the [Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After) HTTP header to indicate how long to wait before making a new request.
 
 ##### Completeness
 
@@ -335,7 +335,7 @@ To publish OFDS data, you need to specify coordinates in the `urn:ogc:def:crs:OG
 
 If your data pipeline includes a Geographic Information System such as ArcGIS or QGIS, these tools can transform coordinates from one CRS to another. If you are writing your own software, or if you prefer to use the command line, several libraries and tools are available, for example:
 
-- [PROJ](https://proj.org/) and its associated Python interface ([PYPROJ](https://pyproj4.github.io/pyproj/stable/)) and JavaScript implementation ([PROJ4JS](http://proj4js.org/) are generic coordinate transformation tools that transform geospatial coordinates from one coordinate reference system (CRS) to another. They include command-line applications and an application programming interface.
+- [PROJ](https://proj.org/) and its associated Python interface ([PYPROJ](https://pyproj4.github.io/pyproj/stable/)) and JavaScript implementation ([PROJ4JS](https://proj4js.org/)) are generic coordinate transformation tools that transform geospatial coordinates from one coordinate reference system (CRS) to another. They include command-line applications and an application programming interface.
 - [GDAL](https://gdal.org/) is a translator library for raster and vector geospatial data formats. It also comes with a variety of useful command line utilities for data translation and processing.
 - [Apache SIS](https://sis.apache.org/) is a free software, Java language library for developing geospatial applications. SIS provides data structures for geographic features and associated metadata along with methods to manipulate those data structures.
 
@@ -353,8 +353,8 @@ If you are writing your own software or if you prefer to use the command line, s
 - Linux or C - [libuuid](https://linux.die.net/man/3/libuuid)
 - Python - [uuid.py](https://docs.python.org/3/library/uuid.html)
 - Java - [java.util.UUID](https://docs.oracle.com/javase/7/docs/api/java/util/UUID.html)
-- C# - [System.Guid](https://docs.microsoft.com/en-us/dotnet/api/system.guid)
-- JavaScript - [Crypto.randomUUID](https://www.moreonfew.com/how-to-generate-uuid-in-javascript/)
+- C# - [System.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid)
+- JavaScript - [Crypto.randomUUID](https://moreonfew.com/how-to-generate-uuid-in-javascript/)
 - R - [uuid](https://cran.r-project.org/web/packages/uuid/index.html)
 
 If you prefer to use a graphical user interface, several web-based tools are available, for example [Online UUID Generator](https://www.uuidgenerator.net/).

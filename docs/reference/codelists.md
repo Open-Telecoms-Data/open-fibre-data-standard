@@ -473,7 +473,7 @@ The following codelists are specific to the [JSON format](data_formats/json/inde
 
 #### linkRelationType
 
-The link relation type codelist consists of extensions to the [IANA Link Relationship Types](https://www.iana.org/assignments/link-relations/link-relations.xhtml#link-relations-1) constructed according to the [tag URI scheme](https://www.rfc-editor.org/rfc/rfc4151).
+The link relation type codelist consists of extensions to the [IANA Link Relationship Types](https://www.iana.org/assignments/link-relations/link-relations.xhtml#link-relations-1) constructed according to the [tag URI scheme](https://www.rfc-editor.org/info/rfc4151/).
 
 This codelist is referenced by the following attributes:
 

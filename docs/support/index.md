@@ -15,7 +15,7 @@ If you are planning to publish or use OFDS data, then the OFDS Support Team is o
 - Providing guidance on mapping your data structures to OFDS
 - Giving you feedback on draft data files, and checking the structure of your data
 
-Support is delivered in collaboration with [Open Data Services Co-operative](https://opendataservices.coop).
+Support is delivered in collaboration with [ODS](https://ods.coop/).
 
 Through funding from the World Bank, this support is provided free of charge.
 

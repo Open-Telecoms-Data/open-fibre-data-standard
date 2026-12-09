@@ -406,6 +406,13 @@ gettext_compact = False     # optional.
 
 linkcheck_ignore = [
     'https://linux.die.net/man/3/libuuid',  # 403 Client Error: Forbidden for url
+    'https://ppp.worldbank.org/',  # 403 Client Error: Forbidden for url
+    'https://www.iso.org/',  # 403 Client Error: Forbidden for url
+]
+
+# GitHub renders README headings with JavaScript, so linkcheck can't find their anchors
+linkcheck_anchors_ignore_for_url = [
+    r'https://github\.com/.*\?tab=readme-ov-file',
 ]
 
 def replace_substring_in_json(file_path, search_substring, replace_string):

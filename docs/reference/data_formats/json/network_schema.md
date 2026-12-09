@@ -309,7 +309,7 @@ This section lists each sub-schema in the OFDS schema. Sub-schemas are reused in
 
 `PointGeometry` is defined as:
 
-```{jsoninclude-quote} ../../../../schema/data_formats/json/network-schema.json
+```{jsoninclude-quote} ../../../../_readthedocs/html/network-schema.json
 :jsonpointer: /$defs/PointGeometry/description
 ```
 
@@ -325,7 +325,7 @@ Each `PointGeometry` has the following properties:
 
 :::{tab-item} Schema
 
-```{jsonschema} ../../../../schema/data_formats/json/network-schema.json
+```{jsonschema} ../../../../_readthedocs/html/network-schema.json
 :pointer: /$defs/PointGeometry
 :collapse: type,coordinates
 :addtargets:
@@ -350,7 +350,7 @@ Each `PointGeometry` has the following properties:
 
 `LineStringGeometry` is defined as:
 
-```{jsoninclude-quote} ../../../../schema/data_formats/json/network-schema.json
+```{jsoninclude-quote} ../../../../_readthedocs/html/network-schema.json
 :jsonpointer: /$defs/LineStringGeometry/description
 ```
 
@@ -366,7 +366,7 @@ Each `LineStringGeometry` has the following properties:
 
 :::{tab-item} Schema
 
-```{jsonschema} ../../../../schema/data_formats/json/network-schema.json
+```{jsonschema} ../../../../_readthedocs/html/network-schema.json
 :pointer: /$defs/LineStringGeometry
 :collapse: type,coordinates
 :addtargets:
@@ -570,7 +570,7 @@ Each `Address` has the following properties:
 
 `Value` is defined as:
 
-```{jsoninclude-quote} ../../../../schema/data_formats/json/network-schema.json
+```{jsoninclude-quote} ../../../../_readthedocs/html/network-schema.json
 :jsonpointer: /$defs/Value/description
 ```
 
@@ -585,7 +585,7 @@ Each `Value` has the following properties:
 
 :::{tab-item} Schema
 
-```{jsonschema} ../../../../schema/data_formats/json/network-schema.json
+```{jsonschema} ../../../../_readthedocs/html/network-schema.json
 :pointer: /$defs/Value
 :addtargets:
 :prefix: json

@@ -268,7 +268,7 @@ There are several measures of capacity in fibre networks[^itu-attribution]:
 :chevron: down-up
 :icon: book
 :name: wayleave-description
-```{jsoninclude-quote} ../../../schema/data_formats/json/network-schema.json
+```{jsoninclude-quote} ../../../_readthedocs/html/network-schema.json
 :jsonpointer: /$defs/Wayleave/description
 ```
 ````
