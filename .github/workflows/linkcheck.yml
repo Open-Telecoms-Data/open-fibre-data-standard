@@ -17,4 +17,6 @@ jobs:
         key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
     - run: pip install -r requirements.txt
     - run: cd ./docs/ && make dirhtml
+    # Serve the built docs where conf.py points the schema's links to the docs in local builds
+    - run: python -m http.server 8000 --bind 127.0.0.1 --directory _readthedocs/html &
     - run: cd ./docs/ && make linkcheck
