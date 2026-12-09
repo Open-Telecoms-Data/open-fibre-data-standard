@@ -7,6 +7,8 @@ from jscc.schema import is_json_schema
 from jscc.testing.checks import validate_items_type, validate_letter_case, validate_schema
 from jsonschema import Draft202012Validator
 
+from . import EXCLUDED
+
 import pytest
 import os
 import json
@@ -19,7 +21,7 @@ absolute_source_codelist_dir = this_dir + '/../schema/codelists/'
 
 def test_empty():
     """Tests that files (JSON and other files) are not empty."""
-    empty_files_paths = [path for path in get_empty_files() if "src/" not in path[0]]
+    empty_files_paths = [path for path in get_empty_files(excluded=EXCLUDED) if "src/" not in path[0]]
     warn_and_assert(empty_files_paths, "{0} is empty, run: rm {0}", "Files are empty. See warnings below.")
 
 
@@ -28,7 +30,7 @@ def test_indent():
     Test that JSON files are indented properly.
     Note this test can often fail on problems that are not to do with indents.
     """
-    misindented_files_paths = [path for path in get_misindented_files() if "src/" not in path[0]]
+    misindented_files_paths = [path for path in get_misindented_files(excluded=EXCLUDED) if "src/" not in path[0]]
     warn_and_assert(
         misindented_files_paths,
         "{0} is not indented as expected",
@@ -39,7 +41,7 @@ def test_indent():
 def test_invalid_json():
     """Test whether all JSON files can be parsed."""
     warn_and_assert(
-        get_invalid_json_files(excluded=('.git', '.ve', '.venv' '_static', 'build', 'fixtures', "_build")), "{0} is not valid JSON: {1}", "JSON files are invalid. See warnings below."
+        get_invalid_json_files(excluded=EXCLUDED), "{0} is not valid JSON: {1}", "JSON files are invalid. See warnings below."
     )
 
 
