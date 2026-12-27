@@ -1,8 +1,8 @@
 -- Dereference the spans table in an OFDS GeoPackage.
--- Use this script to export spans in GeoJSON format: https://standard.ofds.info/en/latest/guidance/use/geojson-prebuilt/
+-- Use this script to export spans in GeoJSON format: https://standard.ofds.info/en/latest/guidance/geojson/prebuilt/
 -- OFDS GeoPackage reference documentation: https://standard.ofds.info/en/latest/reference/data_formats/geopackage/
 -- 
--- Deferencing method:
+-- Dereferencing method:
 -- - Replaces all integer FK references with their human-readable labels:
 --   - codelist columns → codelist code
 --   - organisation FKs → organisation name

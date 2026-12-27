@@ -57,14 +57,14 @@ FROM
     LEFT JOIN node_international_connections ON n."nodes/0/id" = node_international_connections."nodes/0/id";
 
 -- Dereference the nodes table in an OFDS CSV data.
--- Use this script to export nodes in GeoJSON format: https://standard.ofds.info/en/latest/guidance/use/geojson-prebuilt/
+-- Use this script to export nodes in GeoJSON format: https://standard.ofds.info/en/latest/guidance/geojson/prebuilt/
 -- OFDS CSV format reference documentation: https://standard.ofds.info/en/latest/reference/data_formats/csv/
 --
--- Deferencing method:
+-- Dereferencing method:
 -- - Replaces identifier references with their human-readable labels:
 --   - organisation identifiers → organisation name
 --   - network identifiers → network name
---	 - international connections → country names
+--	 - international connections → country codes
 -- - Aggregates many-to-many relations (networkProviders, international connections)
 -- as semicolon-separated strings.
 -- - Concatenates address components into comma-separated strings

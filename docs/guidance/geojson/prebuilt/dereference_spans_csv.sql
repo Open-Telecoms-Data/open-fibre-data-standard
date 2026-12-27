@@ -58,10 +58,10 @@ FROM
     LEFT JOIN "wayleaves.csv".wayleaves w ON s."spans/0/wayleaves" = w."wayleaves/0/id";
 
 -- Dereference the spans table in an OFDS CSV data.
--- Use this script to export spans in GeoJSON format: https://standard.ofds.info/en/latest/guidance/use/geojson-prebuilt/
+-- Use this script to export spans in GeoJSON format: https://standard.ofds.info/en/latest/guidance/geojson/prebuilt/
 -- OFDS CSV format reference documentation: https://standard.ofds.info/en/latest/reference/data_formats/csv/
 --
--- Deferencing method:
+-- Dereferencing method:
 -- - Replaces identifier references with their human-readable labels:
 --   - organisation identifiers → organisation name
 --   - network identifiers → network name
