@@ -34,7 +34,10 @@ btrees==6.1
 cattrs==25.3.0
     # via requests-cache
 certifi==2026.10.23
-    # via requests
+    # via
+    #   pyogrio
+    #   pyproj
+    #   requests
 cffi==2.0.0
     # via
     #   cryptography
