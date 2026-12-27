@@ -56,15 +56,21 @@ for f in [
 os.chdir('_nb')
 ```
 
-OFDS provides pre-built scripts for the `nodes` and `spans` layers that produce a dereferenced GeoJSON output, with organisation names, phase names, codelist values, and address fields already included as properties. The following table shows which combinations of OFDS data format and tool are covered on this page:
+OFDS provides pre-built scripts for the `nodes` and `spans` layers that produce a dereferenced GeoJSON output, with organisation names, phase names, codelist values, and address fields already included as properties. This page describes how to use the pre-built scripts with:
 
-| | [ogr2ogr](https://gdal.org/en/stable/programs/ogr2ogr.html) | [GeoPandas](https://geopandas.org/) | [QGIS](https://qgis.org/) |
+* [ogr2ogr](https://gdal.org/en/stable/programs/ogr2ogr.html), a command-line tool for converting geospatial data between file formats.
+* [GeoPandas](https://geopandas.org/), a Python library for working with geospatial data.
+* [QGIS](https://qgis.org/), a popular open-source GIS package.
+
+The following table shows which combinations of OFDS data format and tool are covered on this page:
+
+| Source format | ogr2ogr | GeoPandas | QGIS |
 |---|:---:|:---:|:---:|
 | **[GeoPackage](#geopackage)** | [✓](#ogr2ogr) | [✓](#geopandas) | [✓](#qgis) |
 | **[CSV](#csv)** | [✓](#ogr2ogr-1) | | |
-| **[JSON](#json)** | | [✓](#python) | |
+| **[JSON](#json)** | | [✓](#geopandas-1) | |
 
-This page also provides an [output field reference](#output-field-reference) that describes how OFDS data is transformed in the output GeoJSON files.
+This page also provides an [output field reference](#output-field-reference) that describes how OFDS data is transformed in the output GeoJSON files, and explains the [differences](#format-differences) in how certain value types are represented depending on the source format.
 
 ```{tip}
 Download this page as an executable Jupyter Notebook:  {nb-download}`index.ipynb`.
@@ -77,37 +83,36 @@ The GeoPackage scripts are SQL queries that run directly against an OFDS GeoPack
 - [`dereference_nodes_gpkg.sql`](dereference_nodes_gpkg.sql)
 - [`dereference_spans_gpkg.sql`](dereference_spans_gpkg.sql)
 
-This section provides instructions for using the scripts to dereference and convert an OFDS GeoPackage to GeoJSON format using three common GIS tools:
+This section provides instructions for using the scripts to dereference and convert an OFDS GeoPackage to GeoJSON format using:
 
 - [QGIS (GIS software)](#qgis)
 - [ogr2ogr (command-line tool)](#ogr2ogr)
 - [GeoPandas (Python library)](#geopandas)
 
-A GeoPackage is a SQLite database in which geometries are encoded in binary format. Therefore, whilst you can query the database directly from any SQL client, it is recommended to use a GIS tool to convert data that includes geometries to GeoJSON format.
+```{note}
+`dereference_nodes_gpkg.sql` uses the `concat_ws` function, which requires your tool to use SQLite 3.44.0 or later.
+```
+
+A GeoPackage is a SQLite database in which geometries are encoded in binary format. Therefore, whilst you can query the database directly from any SQL client, it is recommended to use a tool that supports geospatial data to convert an OFDS GeoPackage to GeoJSON format.
 
 ### QGIS
 
-[QGIS](https://qgis.org/) is a popular open-source GIS software that can be used to convert geospatial data between different file formats.
-
-To convert the nodes and spans layers to GeoJSON format in QGIS:
+To convert the nodes or spans layer in an OFDS GeoPackage to GeoJSON format using QGIS:
 
 1. Open **Database > DB Manager** in QGIS.
 1. Under **GeoPackage** in the left panel, connect to your `.gpkg` file.
-1. Open the **SQL Window** and paste the contents of `dereference_nodes.sql` or `dereference_spans.sql`.
+1. Open the **SQL Window** and paste the contents of `dereference_nodes_gpkg.sql` or `dereference_spans_gpkg.sql`.
 1. Click **Execute**, then check **Load as new layer**, set the geometry column to `geom`, and click **Load**.
 1. To export: right-click the layer and select **Export > Save Features As**, choosing **GeoJSON**.
 
 ### ogr2ogr
 
-[ogr2ogr](https://gdal.org/en/stable/programs/ogr2ogr.html) is a command-line tool that can be used to convert geospatial data between file formats.
-
-To execute a sql script and export the output to GeoJSON format, use the following options:
+To execute a SQL script and export the output to GeoJSON format, use the following options:
 
 - [`-f GeoJSON`](https://gdal.org/en/stable/programs/ogr2ogr.html#cmdoption-ogr2ogr-f) to set the output format to GeoJSON
 - [`-sql` @filename](https://gdal.org/en/stable/programs/ogr2ogr.html#cmdoption-ogr2ogr-sql) to specify the SQL query to execute, using `@filename` to read the query from a file
-- [`-lco RFC7946=YES`](https://gdal.org/en/stable/programs/ogr2ogr.html#cmdoption-ogr2ogr-lco) to ensure output is compliant with the GeoJSON specfication (RFC 7946)
-
-* [`-nln` layer_name](https://gdal.org/en/stable/programs/ogr2ogr.html#cmdoption-ogr2ogr-nln) to set the name of the output layer (optional)
+- [`-lco RFC7946=YES`](https://gdal.org/en/stable/programs/ogr2ogr.html#cmdoption-ogr2ogr-lco) to ensure output is compliant with the GeoJSON specification (RFC 7946)
+- [`-nln` layer_name](https://gdal.org/en/stable/programs/ogr2ogr.html#cmdoption-ogr2ogr-nln) to set the name of the output layer (optional)
 
 For example, to execute `dereference_nodes_gpkg.sql` and export the output to `gpkg_nodes.geojson`:
 
@@ -117,11 +122,6 @@ ogr2ogr -f GeoJSON gpkg_nodes.geojson network.gpkg \
   -sql @dereference_nodes_gpkg.sql \
   -lco RFC7946=YES \
   -nln nodes
-
-ogr2ogr -f GeoJSON gpkg_spans.geojson network.gpkg \
-  -sql @dereference_spans_gpkg.sql \
-  -lco RFC7946=YES \
-  -nln spans
 ```
 
 View `gpkg_nodes.geojson`, using [jq](https://jqlang.org/) to filter out properties with `null` values:
@@ -136,9 +136,7 @@ cat gpkg_nodes.geojson | jq 'del(..|nulls)'
 
 ### GeoPandas
 
-[GeoPandas](https://geopandas.org/) is a Python library that can be used to convert geospatial data between different file formats.
-
-Use the following Python script to dereference and convert the nodes and spans layers to GeoJSON format:
+To dereference and convert the nodes and spans layers to GeoJSON format using GeoPandas, run the following Python code:
 
 ```{code-cell}
 import geopandas as gpd
@@ -177,9 +175,7 @@ The CSV scripts are SQL queries designed for use with the ogr2ogr SQLite dialect
 
 ### ogr2ogr
 
-[ogr2ogr](https://gdal.org/en/stable/programs/ogr2ogr.html) is a command-line tool that can be used to convert geospatial data between file formats.
-
-Use the following commands to dereference and convert the nodes and spans CSV files to GeoJSON format:
+To dereference and convert the nodes and spans CSV files to GeoJSON format using ogr2ogr, run the following commands:
 
 ```{code-cell}
 %%bash
@@ -210,16 +206,18 @@ cat csv_nodes.geojson | jq 'del(..|nulls)'
 
 ## JSON
 
-The JSON scripts are Python scripts that read an [OFDS network package JSON file](../../../reference/data_formats/json/index.md) and write a GeoJSON feature collection containing nodes or spans with dereferenced properties.
-
-Download:
+The JSON scripts are Python scripts that convert an [OFDS network package JSON file](../../../reference/data_formats/json/index.md) to GeoJSON format using GeoPandas:
 
 - [`dereference_nodes.py`](dereference_nodes.py)
 - [`dereference_spans.py`](dereference_spans.py)
 
-Requires [GeoPandas](https://geopandas.org/) and [Shapely](https://shapely.readthedocs.io/).
+```{note}
+The scripts require [GeoPandas](https://geopandas.org/) and [Shapely](https://shapely.readthedocs.io/).
+```
 
-### Python
+### GeoPandas
+
+To convert the nodes and spans in an OFDS network package JSON file to GeoJSON format using GeoPandas, run the following commands:
 
 ```{code-cell}
 %%bash
@@ -303,7 +301,7 @@ The scripts produce a consistent set of output properties across all three forma
 
 ### Format differences
 
-The three scripts produce equivalent output, but differ in how certain value types are represented due to differences in the source data formats and the tools and libraries used to convert data.
+The scripts for each source format produce equivalent output, but differ in how certain value types are represented due to differences in the source data formats and the tools and libraries used to convert data.
 
 **Boolean fields**
 
