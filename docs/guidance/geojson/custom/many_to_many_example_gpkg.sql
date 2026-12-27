@@ -1,6 +1,6 @@
 SELECT
     nodes.*,
-    GROUP_CONCAT (organisations.name, ', ') AS networkProvider_names
+    GROUP_CONCAT (organisations.name, ';') AS networkProvider_names
 FROM
     nodes
     LEFT JOIN relation_nodes_networkProviders r ON nodes.id = r.base_id
