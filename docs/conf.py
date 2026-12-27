@@ -24,6 +24,9 @@ import json
 import os
 import shutil
 
+# Stop Read the Docs setting NO_COLOR, which disables jq's coloured output in notebook cells
+os.environ.pop('NO_COLOR', None)
+
 # -- General configuration ------------------------------------------------
 
 # If your documentation needs a minimal Sphinx version, state it here.
