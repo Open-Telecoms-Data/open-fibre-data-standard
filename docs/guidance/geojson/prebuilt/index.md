@@ -5,6 +5,7 @@ file_format: mystnb
 # Convert nodes and spans to GeoJSON
 
 +++{"tags": ["remove-cell"]}
+
 ## Setup
 
 To run the commands in this notebook, you'll need to install [GDAL](https://gdal.org/en/stable/index.html) and [jq](https://jqlang.org/), and run the following cell to install Python dependencies:
@@ -58,9 +59,9 @@ os.chdir('_nb')
 
 OFDS provides pre-built scripts for the `nodes` and `spans` layers that produce a dereferenced GeoJSON output, with organisation names, phase names, codelist values, and address fields already included as properties. This page describes how to use the pre-built scripts with:
 
-* [ogr2ogr](https://gdal.org/en/stable/programs/ogr2ogr.html), a command-line tool for converting geospatial data between file formats.
-* [GeoPandas](https://geopandas.org/), a Python library for working with geospatial data.
-* [QGIS](https://qgis.org/), a popular open-source GIS package.
+- [ogr2ogr](https://gdal.org/en/stable/programs/ogr2ogr.html), a command-line tool for converting geospatial data between file formats.
+- [GeoPandas](https://geopandas.org/), a Python library for working with geospatial data.
+- [QGIS](https://qgis.org/), a popular open-source GIS package.
 
 The following table shows which combinations of OFDS data format and tool are covered on this page:
 

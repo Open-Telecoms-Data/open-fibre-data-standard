@@ -5,6 +5,7 @@ file_format: mystnb
 # Write a custom script
 
 +++{"tags": ["remove-cell"]}
+
 ## Setup
 
 To run the commands in this notebook, you'll need to install [jq](https://jqlang.org/), and run the following cell to install Python dependencies:
