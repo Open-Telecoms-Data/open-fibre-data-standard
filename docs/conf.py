@@ -24,6 +24,9 @@ import json
 import os
 import shutil
 
+# Stop Read the Docs setting NO_COLOR, which disables jq's coloured output in notebook cells
+os.environ.pop('NO_COLOR', None)
+
 # -- General configuration ------------------------------------------------
 
 # If your documentation needs a minimal Sphinx version, state it here.
@@ -218,7 +221,7 @@ html_css_files = ['renderjson.css', 'jsonschema.css']
 # .htaccess) here, relative to this directory. These files are copied
 # directly to the root of the documentation.
 #
-html_extra_path = ["../examples/geopackage/network.gpkg"]
+html_extra_path = ["../examples"]
 
 # If not None, a 'Last updated on:' timestamp is inserted at every page
 # bottom, using the given strftime format.
